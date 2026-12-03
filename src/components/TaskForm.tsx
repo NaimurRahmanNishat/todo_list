@@ -1,6 +1,8 @@
 // src/components/TaskForm.tsx
+
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client";
+
 import { useEffect, useState } from "react";
 import { X, Plus, Save } from "lucide-react";
 import type { Task, TaskInput } from "@/types/task";
@@ -12,30 +14,29 @@ interface Props {
   onClose: () => void;
 }
 
-const TaskForm = ({
-  task,
-  onSave,
-  onClose,
-}: Props) => {
+const TaskForm = ({ task, onSave, onClose }: Props) => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState(getLocalDateString());
+  const [dueTime, setDueTime] = useState("23:59");
 
   useEffect(() => {
     setTitle(task?.title ?? "");
     setDescription(task?.description ?? "");
     setDueDate(task?.dueDate ?? getLocalDateString());
+    setDueTime(task?.dueTime ?? "23:59");
   }, [task]);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    if (!title.trim() || !dueDate) return;
+    if (!title.trim() || !dueDate || !dueTime) return;
 
     onSave({
       title: title.trim(),
       description: description.trim(),
       dueDate,
+      dueTime,
     });
   }
 
@@ -70,6 +71,7 @@ const TaskForm = ({
         </div>
 
         <div className="space-y-5">
+          {/* Task Title */}
           <div>
             <label className="mb-2 block text-sm text-slate-300">
               Task Title *
@@ -85,6 +87,7 @@ const TaskForm = ({
             />
           </div>
 
+          {/* Description */}
           <div>
             <label className="mb-2 block text-sm text-slate-300">
               Description
@@ -100,6 +103,7 @@ const TaskForm = ({
             />
           </div>
 
+          {/* Due Date */}
           <div>
             <label className="mb-2 block text-sm text-slate-300">
               Due Date *
@@ -112,6 +116,25 @@ const TaskForm = ({
               onChange={(e) => setDueDate(e.target.value)}
               className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none focus:border-violet-400 scheme-dark"
             />
+          </div>
+
+          {/* Due Time */}
+          <div>
+            <label className="mb-2 block text-sm text-slate-300">
+              Deadline Time *
+            </label>
+
+            <input
+              required
+              type="time"
+              value={dueTime}
+              onChange={(e) => setDueTime(e.target.value)}
+              className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none focus:border-violet-400 scheme-dark"
+            />
+
+            <p className="mt-2 text-xs text-slate-500">
+              Task will expire automatically after this time.
+            </p>
           </div>
         </div>
 
@@ -135,6 +158,6 @@ const TaskForm = ({
       </form>
     </div>
   );
-}
+};
 
 export default TaskForm;

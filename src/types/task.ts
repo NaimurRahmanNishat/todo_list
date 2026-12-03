@@ -5,11 +5,13 @@ export interface Task {
   title: string;
   description: string;
   dueDate: string;
+  dueTime: string;
   completed: boolean;
   createdAt: string;
 }
 
 export type TaskInput = Pick<
   Task,
-  "title" | "description" | "dueDate"
+  "title" | "description" | "dueDate" | "dueTime"
 >;
+

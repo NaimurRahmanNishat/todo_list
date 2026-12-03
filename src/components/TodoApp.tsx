@@ -1,17 +1,11 @@
 // src/components/TodoApp.tsx
 /* eslint-disable react-hooks/set-state-in-effect */
-
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Plus, Search, CalendarDays, X } from "lucide-react";
+import { Plus, Search, CalendarDays, X, AlertTriangle } from "lucide-react";
 import type { Task, TaskInput } from "@/types/task";
-import {
-  getCleanTasks,
-  saveTasks,
-  removeExpiredTasks,
-} from "@/lib/storage";
-import { getLocalDateString } from "@/lib/date";
-
+import { getCleanTasks, saveTasks, removeExpiredTasks } from "@/lib/storage";
+import { getLocalDateString, isTaskExpired } from "@/lib/date";
 import Header from "./Header";
 import StatsCards from "./StatsCards";
 import TaskForm from "./TaskForm";
@@ -21,48 +15,76 @@ import TaskModal from "./TaskModal";
 const TodoApp = () => {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [ready, setReady] = useState(false);
+
   const [selectedDate, setSelectedDate] = useState("");
   const [search, setSearch] = useState("");
+
   const [showForm, setShowForm] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [viewingTask, setViewingTask] = useState<Task | null>(null);
 
+  // Current time for automatic expiration checking
+  const [currentTime, setCurrentTime] = useState(0);
+
   // Load tasks from localStorage
   useEffect(() => {
-    setTasks(getCleanTasks());
+    const storedTasks = getCleanTasks();
+
+    // Support tasks created before dueTime was added
+    const normalizedTasks = storedTasks.map((task) => ({
+      ...task,
+      dueTime: task.dueTime || "23:59",
+    }));
+
+    setTasks(normalizedTasks);
     setReady(true);
   }, []);
 
   // Save tasks whenever state changes
   useEffect(() => {
     if (!ready) return;
+
     saveTasks(tasks);
   }, [tasks, ready]);
 
-  // Automatic cleanup, including when the date changes
+  // Automatic cleanup and expiration checking
   useEffect(() => {
     if (!ready) return;
-    const cleanup = () => {
+
+    const checkTasks = () => {
+      // Update current time to recalculate expired tasks
+      setCurrentTime(Date.now());
+      // Keep existing rolling 7-day cleanup
       setTasks((previous) => removeExpiredTasks(previous));
     };
 
-    cleanup();
-    const interval = window.setInterval(cleanup, 60_000);
+    checkTasks();
+
+    const interval = window.setInterval(checkTasks, 10_000);
+
     const handleVisibility = () => {
       if (document.visibilityState === "visible") {
-        cleanup();
+        checkTasks();
       }
     };
 
-    window.addEventListener("focus", cleanup);
+    window.addEventListener("focus", checkTasks);
     document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
       window.clearInterval(interval);
-      window.removeEventListener("focus", cleanup);
+      window.removeEventListener("focus", checkTasks);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, [ready]);
+
+  // Find expired tasks
+  const expiredTasks = useMemo(() => {
+    // currentTime is intentionally used to trigger recalculation
+    void currentTime;
+
+    return tasks.filter((task) => isTaskExpired(task));
+  }, [tasks, currentTime]);
 
   // Create task
   const createTask = useCallback((data: TaskInput) => {
@@ -71,6 +93,7 @@ const TodoApp = () => {
       title: data.title,
       description: data.description,
       dueDate: data.dueDate,
+      dueTime: data.dueTime,
       completed: false,
       createdAt: new Date().toISOString(),
     };
@@ -148,7 +171,10 @@ const TodoApp = () => {
           return Number(a.completed) - Number(b.completed);
         }
 
-        return a.dueDate.localeCompare(b.dueDate);
+        return (
+          a.dueDate.localeCompare(b.dueDate) ||
+          (a.dueTime || "23:59").localeCompare(b.dueTime || "23:59")
+        );
       });
   }, [tasks, selectedDate, search]);
 
@@ -167,20 +193,58 @@ const TodoApp = () => {
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
-
       <Header />
 
       <section className="mt-8">
         <StatsCards tasks={tasks} />
       </section>
 
+      {/* Expired task alert */}
+      {expiredTasks.length > 0 && (
+        <section
+          role="alert"
+          aria-live="polite"
+          className="mt-8 rounded-2xl border border-red-500/30 bg-red-500/10 p-5"
+        >
+          <div className="flex items-start gap-3">
+            <AlertTriangle
+              size={24}
+              className="mt-0.5 shrink-0 text-red-400"
+            />
+
+            <div className="min-w-0">
+              <h3 className="font-semibold text-red-300">
+                Task Deadline Expired!
+              </h3>
+
+              <p className="mt-1 text-sm text-red-200/80">
+                {expiredTasks.length} unfinished{" "}
+                {expiredTasks.length === 1 ? "task has" : "tasks have"}{" "}
+                passed their deadline.
+              </p>
+
+              <ul className="mt-3 list-inside list-disc space-y-1 text-sm text-red-200">
+                {expiredTasks.slice(0, 5).map((task) => (
+                  <li key={task.id}>{task.title}</li>
+                ))}
+              </ul>
+
+              {expiredTasks.length > 5 && (
+                <p className="mt-2 text-xs text-red-200/70">
+                  And {expiredTasks.length - 5} more expired tasks.
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Main toolbar */}
       <section className="mt-10 flex flex-col gap-4">
-
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-xl font-bold text-white">
-              Your Tasks
+              আমার কাজগুলো
             </h2>
 
             <p className="mt-1 text-sm text-slate-400">
@@ -199,7 +263,6 @@ const TodoApp = () => {
 
         {/* Search and date filter */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-
           <div className="relative">
             <Search
               size={18}
@@ -237,7 +300,6 @@ const TodoApp = () => {
               </button>
             )}
           </div>
-
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -263,7 +325,6 @@ const TodoApp = () => {
             Today
           </button>
         </div>
-
       </section>
 
       {/* Task list */}
@@ -282,6 +343,8 @@ const TodoApp = () => {
         Your tasks are stored locally on this device.
         <span className="mx-2">•</span>
         Rolling 7-day cleanup enabled.
+        <span className="mx-2">•</span>
+        Automatic deadline checking enabled.
       </footer>
 
       {/* Create / Edit modal */}
@@ -303,9 +366,8 @@ const TodoApp = () => {
           onClose={() => setViewingTask(null)}
         />
       )}
-
     </main>
   );
-}
+};
 
 export default TodoApp;
