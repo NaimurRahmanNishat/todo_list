@@ -16,19 +16,19 @@ const StatsCards = ({ tasks }: Props) => {
       title: "Total Tasks",
       value: total,
       icon: ListTodo,
-      color: "text-violet-300",
+      color: "text-accent-violet",
     },
     {
       title: "Completed",
       value: completed,
       icon: CheckCircle2,
-      color: "text-emerald-300",
+      color: "text-accent-emerald",
     },
     {
       title: "Pending",
       value: pending,
       icon: Clock3,
-      color: "text-amber-300",
+      color: "text-accent-amber",
     },
   ];
 
@@ -40,17 +40,17 @@ const StatsCards = ({ tasks }: Props) => {
         return (
           <div
             key={stat.title}
-            className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl"
+            className="rounded-2xl border border-edge bg-glass p-5 backdrop-blur-xl"
           >
             <div className="flex items-center justify-between">
-              <p className="text-sm text-slate-400">
+              <p className="text-sm text-ink-muted">
                 {stat.title}
               </p>
 
               <Icon className={stat.color} size={21} />
             </div>
 
-            <p className="mt-3 text-3xl font-bold text-white">
+            <p className="mt-3 text-3xl font-bold text-ink">
               {stat.value}
             </p>
           </div>

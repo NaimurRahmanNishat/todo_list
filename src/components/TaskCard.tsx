@@ -29,7 +29,7 @@ const TaskCard = ({
   return (
     <article
       onClick={() => onView(task)}
-      className="group cursor-pointer rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-xl transition hover:-translate-y-1 hover:border-violet-400/40 hover:bg-white/10"
+      className="group cursor-pointer rounded-2xl border border-edge bg-glass p-4 backdrop-blur-xl transition hover:-translate-y-1 hover:border-violet-400/40 hover:bg-glass-strong"
     >
       <div className="flex items-start gap-3">
         <button
@@ -41,7 +41,7 @@ const TaskCard = ({
           className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition ${
             task.completed
               ? "border-emerald-400 bg-emerald-400 text-slate-950"
-              : "border-slate-500 hover:border-violet-400"
+              : "border-ink-muted hover:border-violet-400"
           }`}
         >
           {task.completed && <Check size={14} />}
@@ -51,31 +51,31 @@ const TaskCard = ({
           <h3
             className={`wrap-break-word font-semibold ${
               task.completed
-                ? "text-slate-500 line-through"
-                : "text-white"
+                ? "text-ink-muted/70 line-through"
+                : "text-ink"
             }`}
           >
             {task.title}
           </h3>
 
-          <p className="mt-2 line-clamp-2 text-sm text-slate-400">
+          <p className="mt-2 line-clamp-2 text-sm text-ink-muted">
             {task.description || "No description provided."}
           </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="flex items-center gap-1 text-xs text-slate-400">
+            <span className="flex items-center gap-1 text-xs text-ink-muted">
               <CalendarDays size={13} />
               {formatDate(task.dueDate)}
             </span>
 
             {!task.completed && overdue && (
-              <span className="rounded-full bg-red-500/15 px-2 py-1 text-xs text-red-300">
+              <span className="rounded-full bg-red-500/15 px-2 py-1 text-xs text-accent-red">
                 Overdue
               </span>
             )}
 
             {!task.completed && today && (
-              <span className="rounded-full bg-violet-500/15 px-2 py-1 text-xs text-violet-300">
+              <span className="rounded-full bg-violet-500/15 px-2 py-1 text-xs text-accent-violet">
                 Today
               </span>
             )}
@@ -89,7 +89,7 @@ const TaskCard = ({
               e.stopPropagation();
               onEdit(task);
             }}
-            className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white"
+            className="rounded-lg p-2 text-ink-muted hover:bg-glass-strong hover:text-ink"
           >
             <Pencil size={16} />
           </button>
@@ -100,7 +100,7 @@ const TaskCard = ({
               e.stopPropagation();
               onDelete(task.id);
             }}
-            className="rounded-lg p-2 text-slate-400 hover:bg-red-500/10 hover:text-red-400"
+            className="rounded-lg p-2 text-ink-muted hover:bg-red-500/10 hover:text-accent-red"
           >
             <Trash2 size={16} />
           </button>

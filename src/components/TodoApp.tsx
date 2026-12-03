@@ -11,6 +11,7 @@ import StatsCards from "./StatsCards";
 import TaskForm from "./TaskForm";
 import TaskList from "./TaskList";
 import TaskModal from "./TaskModal";
+import ThemeSettings from "./ThemeSettings";
 
 const TodoApp = () => {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -185,7 +186,7 @@ const TodoApp = () => {
 
   if (!ready) {
     return (
-      <main className="flex min-h-screen items-center justify-center text-white">
+      <main className="flex min-h-screen items-center justify-center text-ink">
         Loading your workspace...
       </main>
     );
@@ -209,28 +210,28 @@ const TodoApp = () => {
           <div className="flex items-start gap-3">
             <AlertTriangle
               size={24}
-              className="mt-0.5 shrink-0 text-red-400"
+              className="mt-0.5 shrink-0 text-accent-red"
             />
 
             <div className="min-w-0">
-              <h3 className="font-semibold text-red-300">
+              <h3 className="font-semibold text-accent-red">
                 Task Deadline Expired!
               </h3>
 
-              <p className="mt-1 text-sm text-red-200/80">
+              <p className="mt-1 text-sm text-accent-red-soft/80">
                 {expiredTasks.length} unfinished{" "}
                 {expiredTasks.length === 1 ? "task has" : "tasks have"}{" "}
                 passed their deadline.
               </p>
 
-              <ul className="mt-3 list-inside list-disc space-y-1 text-sm text-red-200">
+              <ul className="mt-3 list-inside list-disc space-y-1 text-sm text-accent-red-soft">
                 {expiredTasks.slice(0, 5).map((task) => (
                   <li key={task.id}>{task.title}</li>
                 ))}
               </ul>
 
               {expiredTasks.length > 5 && (
-                <p className="mt-2 text-xs text-red-200/70">
+                <p className="mt-2 text-xs text-accent-red-soft/70">
                   And {expiredTasks.length - 5} more expired tasks.
                 </p>
               )}
@@ -243,22 +244,26 @@ const TodoApp = () => {
       <section className="mt-10 flex flex-col gap-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-xl font-bold text-white">
+            <h2 className="text-xl font-bold text-ink">
               আমার কাজগুলো
             </h2>
 
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-ink-muted">
               {filteredTasks.length} tasks found
             </p>
           </div>
 
-          <button
-            onClick={openCreate}
-            className="flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-900/30 transition hover:bg-violet-500"
-          >
-            <Plus size={18} />
-            Add New Task
-          </button>
+          <div className="flex items-center gap-2">
+            <ThemeSettings />
+
+            <button
+              onClick={openCreate}
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-900/30 transition hover:bg-violet-500 sm:flex-none"
+            >
+              <Plus size={18} />
+              Add New Task
+            </button>
+          </div>
         </div>
 
         {/* Search and date filter */}
@@ -266,35 +271,35 @@ const TodoApp = () => {
           <div className="relative">
             <Search
               size={18}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted"
             />
 
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search your tasks..."
-              className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-11 pr-4 text-sm text-white outline-none placeholder:text-slate-500 focus:border-violet-400"
+              className="w-full rounded-xl border border-edge bg-glass py-3 pl-11 pr-4 text-sm text-ink outline-none placeholder:text-ink-muted focus:border-violet-400"
             />
           </div>
 
           <div className="relative">
             <CalendarDays
               size={18}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted"
             />
 
             <input
               type="date"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-11 pr-12 text-sm text-white outline-none scheme-dark focus:border-violet-400"
+              className="w-full rounded-xl border border-edge bg-glass py-3 pl-11 pr-12 text-sm text-ink outline-none focus:border-violet-400"
             />
 
             {selectedDate && (
               <button
                 onClick={() => setSelectedDate("")}
                 aria-label="Clear date filter"
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:text-white"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-ink-muted hover:text-ink"
               >
                 <X size={17} />
               </button>
@@ -308,7 +313,7 @@ const TodoApp = () => {
             className={`rounded-full px-4 py-2 text-xs font-medium transition ${
               !selectedDate
                 ? "bg-violet-600 text-white"
-                : "border border-white/10 bg-white/5 text-slate-400 hover:text-white"
+                : "border border-edge bg-glass text-ink-muted hover:text-ink"
             }`}
           >
             All Tasks
@@ -319,7 +324,7 @@ const TodoApp = () => {
             className={`rounded-full px-4 py-2 text-xs font-medium transition ${
               selectedDate === getLocalDateString()
                 ? "bg-violet-600 text-white"
-                : "border border-white/10 bg-white/5 text-slate-400 hover:text-white"
+                : "border border-edge bg-glass text-ink-muted hover:text-ink"
             }`}
           >
             Today
@@ -339,12 +344,12 @@ const TodoApp = () => {
       </section>
 
       {/* Footer */}
-      <footer className="mt-12 border-t border-white/10 py-6 text-center text-xs text-slate-500">
+      <footer className="mt-12 border-t border-edge py-6 text-center text-xs text-ink-muted">
         Your tasks are stored locally on this device.
         <span className="mx-2">•</span>
         Rolling 7-day cleanup enabled.
         <span className="mx-2">•</span>
-        Automatic deadline checking enabled.
+        Automatic deadline checking enabled for today.
       </footer>
 
       {/* Create / Edit modal */}

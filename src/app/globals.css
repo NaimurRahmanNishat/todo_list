@@ -1,4 +1,3 @@
-
 @import "tailwindcss";
 
 /* ========================================
@@ -7,15 +6,34 @@
 
 :root {
   --background: #080b18;
-  --foreground: #ededed;
+  --foreground: var(--text-main);
 
-  --card: rgba(255, 255, 255, 0.05);
-  --card-border: rgba(255, 255, 255, 0.1);
+  /* User-customisable (see src/lib/theme.ts). These are the defaults. */
+  --text-main: #ffffff;
+  --text-muted: #94a3b8;
+  --surface: #0f172a; /* modal background */
+  --scheme: dark; /* native date/time picker look */
+
+  /* Accent colours, switched to deeper shades on light pages */
+  --accent-violet: #c4b5fd;
+  --accent-emerald: #6ee7b7;
+  --accent-amber: #fcd34d;
+  --accent-red: #fca5a5;
+  --accent-red-soft: #fecaca;
+
+  /* Cards, hover states and borders are tinted with the main text colour,
+     so they stay visible on both dark and light backgrounds. */
+  --glass: color-mix(in srgb, var(--text-main) 5%, transparent);
+  --glass-strong: color-mix(in srgb, var(--text-main) 10%, transparent);
+  --edge: color-mix(in srgb, var(--text-main) 12%, transparent);
+
+  --card: var(--glass);
+  --card-border: var(--edge);
 
   --primary: #8b5cf6;
   --primary-hover: #7c3aed;
 
-  --muted: #94a3b8;
+  --muted: var(--text-muted);
 }
 
 /* ========================================
@@ -31,6 +49,20 @@
 
   --color-primary: var(--primary);
   --color-muted: var(--muted);
+
+  /* Theme-aware utilities: text-ink, text-ink-muted, bg-glass, ... */
+  --color-ink: var(--text-main);
+  --color-ink-muted: var(--text-muted);
+  --color-glass: var(--glass);
+  --color-glass-strong: var(--glass-strong);
+  --color-edge: var(--edge);
+  --color-surface: var(--surface);
+
+  --color-accent-violet: var(--accent-violet);
+  --color-accent-emerald: var(--accent-emerald);
+  --color-accent-amber: var(--accent-amber);
+  --color-accent-red: var(--accent-red);
+  --color-accent-red-soft: var(--accent-red-soft);
 }
 
 /* ========================================
@@ -51,7 +83,7 @@ body {
   margin: 0;
 
   background: var(--background);
-  color: var(--foreground);
+  color: var(--text-main);
 
   font-family: Arial, Helvetica, sans-serif;
 
@@ -85,6 +117,21 @@ body {
   background-attachment: fixed;
   background-repeat: no-repeat;
   background-size: cover;
+}
+
+/* Background modes, switched by <html data-bg="...">.
+   "dark" is the default gradient above. */
+
+/* Solid colour chosen by the user (--background is set from JS) */
+html[data-bg="custom"] body {
+  background-image: none;
+  background-color: var(--background);
+}
+
+/* Fully transparent: nothing painted by the page itself */
+html[data-bg="transparent"],
+html[data-bg="transparent"] body {
+  background: transparent;
 }
 
 /* ========================================
@@ -141,8 +188,9 @@ select:focus {
   outline: none;
 }
 
-input[type="date"] {
-  color-scheme: dark;
+input[type="date"],
+input[type="time"] {
+  color-scheme: var(--scheme);
 }
 
 textarea {
@@ -150,7 +198,7 @@ textarea {
 }
 
 ::placeholder {
-  color: #64748b;
+  color: color-mix(in srgb, var(--text-muted) 75%, transparent);
   opacity: 1;
 }
 

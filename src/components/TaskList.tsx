@@ -20,14 +20,14 @@ const TaskList = ({
 }: Props) => {
   if (tasks.length === 0) {
     return (
-      <div className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-white/3 p-8 text-center">
-        <ClipboardList size={42} className="text-slate-500" />
+      <div className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-edge bg-glass p-8 text-center">
+        <ClipboardList size={42} className="text-ink-muted" />
 
-        <h3 className="mt-4 font-semibold text-white">
+        <h3 className="mt-4 font-semibold text-ink">
           No tasks found
         </h3>
 
-        <p className="mt-2 text-sm text-slate-400">
+        <p className="mt-2 text-sm text-ink-muted">
           Create a new task to organize your day.
         </p>
       </div>

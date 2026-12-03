@@ -19,41 +19,41 @@ const TaskModal = ({ task, onClose }: Props) => {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg rounded-3xl border border-white/10 bg-slate-900 p-6 shadow-2xl sm:p-8"
+        className="w-full max-w-lg rounded-3xl border border-edge bg-surface p-6 shadow-2xl sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <span className="rounded-full bg-violet-500/15 px-3 py-1 text-xs text-violet-300">
+            <span className="rounded-full bg-violet-500/15 px-3 py-1 text-xs text-accent-violet">
               Task Details
             </span>
 
-            <h2 className="mt-4 wrap-break-word text-2xl font-bold text-white">
+            <h2 className="mt-4 wrap-break-word text-2xl font-bold text-ink">
               {task.title}
             </h2>
           </div>
 
           <button
             onClick={onClose}
-            className="rounded-xl p-2 text-slate-400 hover:bg-white/10"
+            className="rounded-xl p-2 text-ink-muted hover:bg-glass-strong"
           >
             <X size={20} />
           </button>
         </div>
 
-        <div className="mt-6 rounded-2xl bg-white/5 p-4">
-          <p className="whitespace-pre-wrap wrap-break-word text-sm leading-7 text-slate-300">
+        <div className="mt-6 rounded-2xl bg-glass p-4">
+          <p className="whitespace-pre-wrap wrap-break-word text-sm leading-7 text-ink/80">
             {task.description || "No description provided."}
           </p>
         </div>
 
         <div className="mt-6 space-y-4">
-          <div className="flex items-center gap-3 text-sm text-slate-300">
-            <CalendarDays className="text-violet-300" size={18} />
+          <div className="flex items-center gap-3 text-sm text-ink/80">
+            <CalendarDays className="text-accent-violet" size={18} />
             Due Date: {formatDate(task.dueDate)}
           </div>
 
-          <div className="flex items-center gap-3 text-sm text-slate-300">
-            <Clock className="text-violet-300" size={18} />
+          <div className="flex items-center gap-3 text-sm text-ink/80">
+            <Clock className="text-accent-violet" size={18} />
             Created: {formatDate(task.createdAt.slice(0, 10))}
           </div>
 
@@ -64,7 +64,7 @@ const TaskModal = ({ task, onClose }: Props) => {
               }`}
             />
 
-            <span className="text-slate-300">
+            <span className="text-ink/80">
               Status: {task.completed ? "Completed" : "Pending"}
             </span>
           </div>
